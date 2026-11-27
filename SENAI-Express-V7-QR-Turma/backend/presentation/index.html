@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SENAI Express V7 — QR Code da turma</title>
+<style>
+:root{font-family:Inter,system-ui,Segoe UI,sans-serif;color:#f7f7fa;background:#0e111a}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 75% 0%,#5a1530 0,#15141e 36%,#0e111a 72%);min-height:100vh}
+.wrap{max-width:1200px;margin:auto;padding:38px 24px 70px}.top{display:flex;align-items:center;gap:16px;margin-bottom:38px}
+.logo{width:58px;height:58px;border-radius:18px;background:#d81b46;display:grid;place-items:center;font-size:38px;font-weight:900}
+h1{font-size:clamp(36px,5.5vw,70px);line-height:1.03;margin:0 0 17px;letter-spacing:-.05em}h1 em{font-style:normal;color:#ff5475}
+p{color:#bfc1d1;line-height:1.6;font-size:18px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:25px}
+.panel{border:1px solid #343441;border-radius:26px;background:#1d1e29dd;padding:30px;box-shadow:0 22px 70px #0004}
+label{display:block;font-weight:700;margin:28px 0 10px}input{width:100%;padding:16px;background:#11131c;color:white;border:1px solid #535365;border-radius:13px;font-size:15px}
+button,.link{display:inline-flex;align-items:center;justify-content:center;padding:14px 21px;border:none;border-radius:13px;font-size:16px;font-weight:700;cursor:pointer;background:#e61f4e;color:white;text-decoration:none;margin-top:15px;margin-right:8px}
+button.secondary,.link.secondary{background:#333744}button:disabled{opacity:.45;cursor:not-allowed}
+.qr{min-height:350px;display:grid;place-items:center;background:white;border-radius:25px;padding:26px;color:#151520}
+.qr img{width:min(100%,330px);height:auto;image-rendering:pixelated}.muted{font-size:13px;color:#aaaab8}.status{min-height:27px;font-size:15px;color:#ffafb9}
+.stage{font-size:30px;margin:0 0 8px}.url{word-break:break-all;color:#ffd5df;font-weight:600}
+.instructions{margin-top:28px;border-top:1px solid #3b3c46;padding-top:20px;color:#dadbe7;line-height:1.9}kbd{background:#333747;border-radius:5px;padding:3px 6px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.panel{padding:19px}.wrap{padding:18px}.qr{min-height:300px}}
+@media print{body{background:white;color:black}.panel{box-shadow:none;background:white;color:black;border:0}.top,.settings,.instructions,.status,button{display:none!important}.hero{display:block}.qr{margin:0 auto;width:580px}.qr img{width:480px}h1{color:black}.url{color:black}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="logo">S</div><div><strong>SENAI EXPRESS</strong><br><small>V7 ULTIMATE • APRESENTAÇÃO DO TCC</small></div></div>
+<div class="hero">
+<section class="panel settings"><span style="color:#ff819f;font-weight:700;letter-spacing:.2em">COMPARTILHE COM A SALA</span><h1>Um QR Code.<br><em>Todos conectados.</em></h1><p>Seu colega escaneia pelo 4G/5G, abre a loja web e faz o cadastro sem instalar Expo Go.</p>
+<label for="url">Cole o endereço HTTPS mostrado no Cloudflare Tunnel</label>
+<input id="url" type="url" placeholder="https://exemplo.trycloudflare.com" spellcheck="false" autocomplete="off">
+<button id="make">Gerar QR Code da turma ↗</button><button class="secondary" id="copy" disabled>Copiar link</button>
+<div id="error" class="status" role="alert" aria-live="polite"></div>
+<div class="instructions"><strong>Para apresentar:</strong><br>1. Backend ligado na porta <kbd>3334</kbd>.<br>2. Gateway de alunos ligado na porta <kbd>3335</kbd>.<br>3. Cloudflare Tunnel ligado e URL copiada aqui.<br>4. Projete este QR Code em tela cheia ou imprima.<br>5. Abra o painel do administrador em <kbd>localhost:3334/painel/</kbd>.</div>
+</section>
+<section class="panel" id="print-section"><p class="stage">📱 Entre no SENAI Express</p><h2>Escaneie e faça seu pedido!</h2><div class="qr" id="qr"><span style="text-align:center">Seu QR Code aparecerá aqui.</span></div><p class="url" id="result"></p>
+<button class="secondary" id="download" disabled>Baixar QR em SVG</button><button class="secondary" id="print" disabled>Imprimir / Projetar</button><p class="muted">Pagamentos simulados • Projeto de TCC • O link deixa de funcionar quando o túnel é encerrado.</p></section>
+</div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);let publicLink='';
+$('make').onclick=async()=>{
+ try{
+  let u=new URL($('url').value.trim());
+  if(!/^https:$/.test(u.protocol)||!/^[a-z0-9-]+\.trycloudflare\.com$/i.test(u.hostname))throw Error('Cole o link HTTPS terminado em trycloudflare.com mostrado no terminal.');
+  publicLink=u.origin+'/app/?cadastro=1';
+  const r=await fetch('/api/presentation/qr.svg?url='+encodeURIComponent(publicLink));
+  if(!r.ok)throw Error('Não consegui gerar o QR. Confirme a URL do túnel.');
+  const svg=await r.text();const blob=new Blob([svg],{type:'image/svg+xml'});
+  const old=$('qr').querySelector('img');if(old && old.dataset.blob)URL.revokeObjectURL(old.dataset.blob);
+  const src=URL.createObjectURL(blob);$('qr').replaceChildren(Object.assign(document.createElement('img'),{src,alt:'QR Code da loja SENAI Express'}));$('qr').querySelector('img').dataset.blob=src;
+  $('result').textContent=publicLink;$('download').disabled=$('print').disabled=$('copy').disabled=false;$('error').textContent='✅ QR Code gerado. Teste primeiro em outro celular usando 4G/5G.';
+ }catch(e){$('error').textContent='⚠ '+e.message}
+};
+$('copy').onclick=async()=>{if(!publicLink)return;try{await navigator.clipboard.writeText(publicLink);$('error').textContent='Link copiado.'}catch{ $('error').textContent='Selecione e copie o endereço exibido abaixo do QR.'}};
+$('download').onclick=()=>{if(!publicLink)return;let a=document.createElement('a');a.href=$('qr').querySelector('img').src;a.download='QR-SENAI-EXPRESS-V7-ALUNOS.svg';a.click()};
+$('print').onclick=()=>window.print();
+</script></body></html>

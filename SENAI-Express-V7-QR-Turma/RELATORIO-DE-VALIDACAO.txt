@@ -1,0 +1,11 @@
+SENAI Express V7 — Validação estática local
+
+- Tabelas SQL conferidas: 36
+- Pares de chaves estrangeiras com tipos compatíveis: 44
+- Testes Node core: 6 aprovados de 6
+- Sintaxe JavaScript: 9 arquivos de backend e web analisados sem erro
+- Sintaxe JSX Expo: analisada com TypeScript sem erro
+- QR Code SVG: gerado, renderizado e decodificado com OpenCV
+- V6 preservada em ZIP original e backup com mesmo SHA256
+
+NÃO TESTADO: MySQL real, npm install, Expo físico, notificações em app fechado, operações em produção.

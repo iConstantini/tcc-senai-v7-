@@ -1,0 +1,1 @@
+{"name":"SENAI Express V7 Ultimate","short_name":"SENAI Express","description":"Seu intervalo. Seu pedido. Sem filas.","start_url":"/app/","scope":"/app/","display":"standalone","background_color":"#f8f8fb","theme_color":"#cf213e","icons":[{"src":"/app/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/app/icon-512.png","sizes":"512x512","type":"image/png"}]}

@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "SENAI Express V7",
+    "slug": "senai-express",
+    "version": "7.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Usar Face ID para desbloquear seu acesso ao SENAI Express."
+      }
+    },
+    "android": {
+      "package": "br.com.senaiexpress.app"
+    },
+    "plugins": [
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#B91C2B"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Permitir Face ID para acessar o SENAI Express."
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}
